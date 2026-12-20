@@ -758,6 +758,8 @@ static std::string CaptureDevicesJson() {
     return j + "]";
 }
 static std::atomic<ULONGLONG> gByeAt{0};
+static std::atomic<ULONGLONG> gLastReq{0};   // time of the last request from a page
+static const ULONGLONG BYE_QUIT_MS = 10000;     // after a tab closes, quit if no page comes back within 10 s
 static const ULONGLONG QUIT_AFTER_MS = 30ull * 60 * 1000;   // the page has been gone this long: quit
 
 static void HttpServer() {
@@ -781,11 +783,16 @@ static void HttpServer() {
         std::string path = target, query;
         size_t qm = target.find('?');
         if (qm != std::string::npos) { path = target.substr(0, qm); query = target.substr(qm + 1); }
-        if (path != "/bye") gByeAt = 0;
+        if (path != "/bye") { gByeAt = 0; gLastReq = GetTickCount64(); }
 
         if (path == "/" || path == "/index.html") {
             std::string page = ReadFile(ExeDir() + "index.html");
-            if (page.empty()) page = "<!DOCTYPE html><meta charset=utf-8><p style='font:16px sans-serif'>index.html was not found next to CSOAtmosCalibrationSweeps.exe. Keep the two files in the same folder.</p>";
+            if (page.empty()) page = "<!DOCTYPE html><meta charset=utf-8><div style='font:16px sans-serif;max-width:640px'>"
+                "<p><b>index.html was not found next to this program.</b></p>"
+                "<p>Did you start it from inside the zip? Then Windows only unpacked the program itself.</p>"
+                "<ul><li>Close this tab.</li><li>Unzip the whole zip into a folder first.</li><li>Start the .exe from that folder, with index.html next to it.</li></ul>"
+                "<p>This copy of the program quits by itself a few seconds after you close this tab.</p></div>"
+                "<script>addEventListener('pagehide',()=>{try{fetch('/bye',{keepalive:true})}catch(e){}})</script>";
             Reply(c, "200 OK", "text/html; charset=utf-8", page);
         } else if (path == "/state") {
             std::string cn, cm, rx;
@@ -856,7 +863,7 @@ static void HttpServer() {
         } else if (path == "/openlog") {
             ShellExecuteA(nullptr, "open", gLogPath.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
             Reply(c, "200 OK", "text/plain", "ok");
-        } else if (path == "/bye") {     // page closed or put to sleep: stop the test noise; quit only if the page stays away a long time
+        } else if (path == "/bye") {     // page closed (or reloaded): stop the test noise; the app quits if no page comes back within a few seconds
             { std::lock_guard<std::mutex> lk(gRouteMu); gRoute.test = -1; }
             gByeAt = GetTickCount64();
             Reply(c, "200 OK", "text/plain", "ok");
@@ -887,8 +894,10 @@ int main() {
         while (true) {
             Sleep(500);
             if (k++ % 10 == 0) CheckOthers();
-            ULONGLONG t = gByeAt.load();
-            if (t && GetTickCount64() - t > QUIT_AFTER_MS) { Log(0, "The page was gone for 30 minutes: app quit."); ExitProcess(0); }
+            ULONGLONG t = gByeAt.load();   // set when a tab closes; any request from a page (a reload, another open tab) clears it
+            if (t && GetTickCount64() - t > BYE_QUIT_MS) { Log(0, "The page was closed: app quit."); ExitProcess(0); }
+            ULONGLONG lr = gLastReq.load();   // safety net when the closing tab couldn't say bye (whole browser closed, PC asleep)
+            if (lr && GetTickCount64() - lr > QUIT_AFTER_MS) { Log(0, "No page for 30 minutes: app quit."); ExitProcess(0); }
         }
     }).detach();
     Log(0, "Page: %s", url.c_str());

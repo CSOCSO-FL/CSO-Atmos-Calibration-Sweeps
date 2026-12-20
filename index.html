@@ -63,14 +63,14 @@ table.rc{border-collapse:collapse;margin:6px 0 4px 22px;font-size:14px}table.rc 
  <button id="quit" type="button">Quit</button>
 </div>
 <div id="logwrap" style="display:none;margin:0 0 12px"><div class="row" style="margin:0 0 6px"><button id="logCopy" type="button">Copy log</button><button id="logOpen" type="button">Open the log file</button><span id="logMsg" class="mute" style="font-size:13px"></span></div><div id="logbox"></div></div>
-<div id="check" class="card" style="margin-bottom:12px"><h2>Setup check</h2><div id="ckRx" class="ck"></div><div id="ckCab" class="ck"></div><div id="ckRew" class="ck"></div><div id="ckOther" class="ck" style="display:none"></div><div class="ck"><i style="color:var(--bad);font-size:12px;line-height:20px">●</i><span>Closing this tab does not quit the app; use <b>Quit</b> (top right).</span></div></div>
+<div id="check" class="card" style="margin-bottom:12px"><h2>Setup check</h2><div id="ckRx" class="ck"></div><div id="ckCab" class="ck"></div><div id="ckRew" class="ck"></div><div id="ckOther" class="ck" style="display:none"></div><div class="ck"><i style="color:var(--bad);font-size:12px;line-height:20px">●</i><span>Closing this tab also quits the app (after a few seconds).</span></div></div>
 <div id="notrun" class="card" style="display:none;margin-bottom:12px;border-color:var(--bad)"><b id="notrunHead">This page is not connected to the app.</b> Start <b>CSOAtmosCalibrationSweeps.exe</b> (built in Visual Studio, see README.txt). It opens this page by itself at http://localhost:8767. Opening index.html directly does nothing.</div>
 
 <div class="grid">
 <div class="card">
  <h2>Your room (front at top) · click the speakers you have</h2>
  <svg id="room" viewBox="0 0 520 460"></svg>
- <p class="mute" style="font-size:13px;margin:6px 0 0">Click a speaker to mark it as one your AV Receiver has. This only changes the picture: REW picks where the sound goes. Green ring: playing REW's sound right now. Small text under a speaker: its channel name in REW, where it differs. * Front wides and top middle: placed sound, check once (How to set up, "The first time").</p>
+ <p class="mute" style="font-size:13px;margin:6px 0 0">Click a speaker to mark it as one your AV Receiver has. This only changes the picture: REW picks where the sound goes. Green ring: playing REW's sound right now. Red ring: REW's sound goes to a speaker you didn't click (check REW's Output channel). Small text under a speaker: its channel name in REW, where it differs. * Front wides and top middle: placed sound, check once (How to set up, "The first time").</p>
 </div>
 
 <div class="card">
@@ -242,7 +242,7 @@ function draw() {
                      : `<circle cx="${x}" cy="${y}" r="${r}" fill="${mine ? col : 'var(--bg)'}" stroke="${col}" stroke-width="2.5"/>`;
     h += `<g class="spk" data-id="${id}"><g opacity="${mine ? 1 : .25}">${shape}<text x="${x}" y="${y + 4}" text-anchor="middle" style="font-size:11px;${mine ? 'fill:#fff' : ''}">${lbl(id)}</text>` +
          (REWCH[chOf(id)] !== lbl(id) ? `<text x="${x}" y="${y + r + 13}" text-anchor="middle" style="font-size:10px;font-weight:500;fill:var(--mute)">${REWCH[chOf(id)]}</text>` : '') + '</g>';
-    if (playing.includes(id)) h += `<circle cx="${x}" cy="${y}" r="${r + 9}" fill="none" stroke="var(--ok)" stroke-width="4"/>`;
+    if (playing.includes(id)) h += `<circle cx="${x}" cy="${y}" r="${r + 9}" fill="none" stroke="${mine ? 'var(--ok)' : 'var(--bad)'}" stroke-width="4"/>`;
     h += `</g>`;
   });
   svg.innerHTML = h;
@@ -333,7 +333,7 @@ $('logCopy').onclick = () => {
 };
 $('logOpen').onclick = () => get('/openlog');
 $('quit').onclick = () => { get('/quit'); document.body.innerHTML = '<main><h1>CSO Atmos Calibration Sweeps has quit.</h1><p>You can close this tab. To use it again, double-click CSOAtmosCalibrationSweeps.exe. Set REW\'s output back to your AV Receiver if you want REW to play directly again.</p></main>'; };
-addEventListener('pagehide', () => { try { fetch('/bye', {keepalive:true, cache:'no-store'}); } catch (e) {} });
+addEventListener('pagehide', () => { try { fetch('/bye', {keepalive:true, cache:'no-store'}); } catch (e) {} });   // the app quits a few seconds later unless a page comes back (reload, another tab)
 
 /* ---- start ---- */
 draw();

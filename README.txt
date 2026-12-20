@@ -96,7 +96,8 @@ What is in this folder
 3. Measure
 ----------
   1. Turn the AV Receiver volume DOWN.
-  2. Double-click CSOAtmosCalibrationSweeps.exe (not index.html). The page opens in your browser.
+  2. Unzip the whole zip into a folder first. Don't start the .exe from inside the zip.
+     Then double-click CSOAtmosCalibrationSweeps.exe (not index.html). The page opens in your browser.
   3. Wait until the Setup check shows green ticks. Anything red says exactly what to change.
   4. On the page, click the speakers your AV Receiver has. This only colors them in the picture.
   5. The first time: check every speaker.
@@ -109,9 +110,9 @@ What is in this folder
        - Press Start. The green ring shows which speaker plays.
        - Repeat for each speaker.
        - Or all in one go: Mode "Sequential channels", tick the channels under Setup, press Start once.
-  7. When done: press Quit on the page.
+  7. When done: close the tab, or press Quit on the page.
+       - Closing the tab quits the app after a few seconds (a page reload doesn't).
        - Set REW's output back to your AV Receiver if you want REW to play directly again.
-       - Closing the tab does not quit the app; it quits by itself 30 minutes after the page is gone.
 
   To properly measure at reference, follow these steps:
        - AV Receiver main volume: -10 dB. Don't forget to turn it back down once you are done.
