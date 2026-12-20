@@ -18,7 +18,7 @@ Play REW measurement sweeps to **any single speaker** of a Dolby Atmos system: t
 
 ## Start
 
-- Download the zip above and unzip it.
+- Download the zip above and unzip the whole zip into a folder. Don't start the .exe from inside the zip.
 - Keep CSOAtmosCalibrationSweeps.exe and index.html in the same folder.
 - Double-click the .exe. The page opens in your browser.
 - Follow "How to set up (once)" on the page, or README.txt.
