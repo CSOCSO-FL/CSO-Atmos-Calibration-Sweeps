@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSO Atmos Calibration Sweeps</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#0b1020;--mute:#4d5575;--zone:#eef2ff;--line:#c6cff0;--floor:#1240e0;--up:#cf3d0b;--ok:#1a8a3a;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0d18;--ink:#e8ecff;--mute:#9aa3c7;--zone:#111831;--line:#2b3662;--floor:#7391ff;--up:#ff8552;--ok:#4cc46d;--bad:#ff6b5e}}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#0b1020;--mute:#4d5575;--zone:#eef2ff;--line:#c6cff0;--floor:#1240e0;--up:#cf3d0b;--ok:#1a8a3a;--bad:#c0392b}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0d18;--ink:#e8ecff;--mute:#9aa3c7;--zone:#111831;--line:#2b3662;--floor:#7391ff;--up:#ff8552;--ok:#4cc46d;--bad:#ff6b5e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:14px 18px 30px}
+h1{font-size:22px;margin:0}
+h2{font:700 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top .sp{flex:1}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:980px){.grid{grid-template-columns:1.25fr 1fr}}
+button,select,input[type=number]{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:36px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--zone);border-color:var(--up)}
+button.big{min-height:44px;font-size:16px;font-weight:700}
+input[type=number]{width:80px;cursor:text}
+svg{width:100%;display:block}
+svg text{font:600 12px Inter,sans-serif;fill:var(--ink);pointer-events:none}
+.spk{cursor:pointer}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.mute{color:var(--mute)}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:13px}
+.meter{position:relative;height:12px;border-radius:6px;background:var(--zone);border:1px solid var(--line);overflow:hidden;flex:1;min-width:120px}
+.meter b{position:absolute;left:0;top:0;bottom:0;background:var(--ok);width:0}
+.steps{margin:6px 0;padding-left:22px}.steps>li{margin:6px 0}.steps ul{margin:3px 0 0;padding-left:20px}.steps ul li{margin:2px 0}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 12px;margin:4px 0 10px}
+.chk label{display:flex;gap:6px;align-items:center;cursor:pointer}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600}
+ol{margin:6px 0 0 18px;padding:0}
+li{margin:4px 0}
+.now{font-size:28px;font-weight:800}
+.dot[hidden],#lock[hidden]{display:none}button:disabled,select:disabled,input:disabled{opacity:.45;cursor:not-allowed}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-left:4px;vertical-align:middle}
+#logbox{display:block;white-space:pre-wrap;font:12px/1.4 Consolas,monospace;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:10px}
+.ck{display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:14px}.ck i{font-style:normal;font-weight:800;min-width:18px;text-align:center}.ck b{white-space:nowrap}
+.credit{color:var(--mute);font-size:12px;margin-top:16px}
+.ch{display:grid;grid-template-columns:185px 1fr 64px;align-items:center;gap:8px;margin:5px 0}
+.ch .meter{min-width:60px}.ch .v{text-align:right;font-size:13px}.ch .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch.off{opacity:.3}
+.big2{display:grid;grid-template-columns:185px 1fr 64px;align-items:center;gap:8px;margin:6px 0}
+.big2 .n{font-weight:700}.big2 .meter{height:16px;border-radius:8px}.big2 .v{text-align:right;font-size:13px}
+.big2 .what{grid-column:1/-1;margin:-4px 0 0;font-size:14px}
+.sub{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 0 2px}
+table.rc{border-collapse:collapse;margin:6px 0 4px 22px;font-size:14px}table.rc td,table.rc th{border:1px solid var(--line);padding:3px 10px;text-align:left}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+ <h1>CSO Atmos Calibration Sweeps</h1><span class="sp"></span>
+ <button id="logBtn" type="button">Log<span id="logDot" class="dot" hidden></span></button>
+ <button id="theme" type="button">Light/Dark</button>
+ <button id="quit" type="button">Quit</button>
+</div>
+<div id="logwrap" style="display:none;margin:0 0 12px"><div class="row" style="margin:0 0 6px"><button id="logCopy" type="button">Copy log</button><button id="logOpen" type="button">Open the log file</button><span id="logMsg" class="mute" style="font-size:13px"></span></div><div id="logbox"></div></div>
+<div id="check" class="card" style="margin-bottom:12px"><h2>Setup check</h2><div id="ckRx" class="ck"></div><div id="ckCab" class="ck"></div><div id="ckRew" class="ck"></div><div id="ckOther" class="ck" style="display:none"></div><div class="ck"><i style="color:var(--bad);font-size:12px;line-height:20px">●</i><span>Closing this tab does not quit the app; use <b>Quit</b> (top right).</span></div></div>
+<div id="notrun" class="card" style="display:none;margin-bottom:12px;border-color:var(--bad)"><b id="notrunHead">This page is not connected to the app.</b> Start <b>CSOAtmosCalibrationSweeps.exe</b> (built in Visual Studio, see README.txt). It opens this page by itself at http://localhost:8767. Opening index.html directly does nothing.</div>
+
+<div class="grid">
+<div class="card">
+ <h2>Your room (front at top) · click the speakers you have</h2>
+ <svg id="room" viewBox="0 0 520 460"></svg>
+ <p class="mute" style="font-size:13px;margin:6px 0 0">Click a speaker to mark it as one your AV Receiver has. This only changes the picture: REW picks where the sound goes. Green ring: playing REW's sound right now. Small text under a speaker: its channel name in REW, where it differs. * Front wides and top middle: placed sound, check once (How to set up, "The first time").</p>
+</div>
+
+<div class="card">
+ <h2>REW's sound</h2>
+ <div class="big2"><span class="n">Sweep channel</span><div class="meter"><b id="mSw"></b></div><span id="vSw" class="v mute">–</span><span id="tSw" class="what mute">–</span></div>
+ <div class="big2"><span class="n">Reference channel</span><div class="meter"><b id="mRf"></b></div><span id="vRf" class="v mute">–</span><span id="tRf" class="what mute">–</span></div>
+ <div class="sub">Ear level</div><div id="listFloor"></div>
+ <div class="sub">Heights</div><div id="listUp"></div>
+</div>
+</div>
+
+<div class="card" style="margin-top:12px">
+<details>
+ <summary>How to set up (once)</summary>
+ <ol class="steps">
+  <li><b>Install VB-Audio Virtual Cable</b> (free)
+   <ul>
+    <li>Download it from <a href="https://vb-audio.com/Cable/" target="_blank" rel="noopener">vb-audio.com/Cable</a> and unzip it.</li>
+    <li>Right-click <b>VBCABLE_Setup_x64.exe</b> and choose <b>Run as administrator</b>.</li>
+    <li>Press <b>Install Driver</b>.</li>
+    <li>Restart the PC if asked.</li>
+   </ul></li>
+  <li><b>Open the Windows Sound window</b> (any one of these)
+   <ul>
+    <li>Windows 10: right-click the <b>speaker icon</b> on the taskbar (bottom right) and choose <b>Sounds</b>.</li>
+    <li>Windows 11: right-click the <b>speaker icon</b>, choose <b>Sound settings</b>, scroll down and click <b>More sound settings</b>.</li>
+    <li>Any Windows: press <b>Windows key + R</b>, paste <b>mmsys.cpl</b> into the box and press <b>Enter</b>.</li>
+   </ul></li>
+  <li><b>Playback</b> tab
+   <ul>
+    <li>Click your <b>AV Receiver</b> and press <b>Set Default</b> (the cable likes to make itself the default).</li>
+    <li>Click the cable (<b>CABLE Input</b>), Properties, Advanced.</li>
+    <li>Check that it says <b>24 bit, 48000 Hz</b> (usually already set; pick it if not).</li>
+    <li>Leave <b>Allow applications to take exclusive control</b> <b>ticked</b> here. REW's EXCL driver needs it.</li>
+    <li>Right-click <b>CABLE In 16ch</b> and choose <b>Disable</b>. It is not needed, and leaving it on can confuse REW and Windows.</li>
+   </ul></li>
+  <li><b>Recording</b> tab
+   <ul>
+    <li>Click your mic and press <b>Set Default</b>.</li>
+    <li>Click <b>CABLE Output</b>, Properties, Advanced.</li>
+    <li>Untick <b>Allow applications to take exclusive control</b>.</li>
+    <li>Pick <b>16 channel, 24 bit, 48000 Hz (Studio Quality)</b>.</li>
+    <li>If Windows refuses, Quit this app first; Windows won't change it while the app is using the cable.</li>
+   </ul></li>
+  <li><b>Dolby Atmos on</b>
+   <ul>
+    <li>Download the <b>Dolby Access</b> app from the Microsoft Store and open it.</li>
+    <li>Select <b>Home Theater</b> and press <b>Set up</b>. If it already says <b>Ready</b>, skip this.</li>
+    <li>Check: open Windows <b>Sound settings</b> and click your AV Receiver.</li>
+    <li><b>Spatial sound</b> should say <b>Dolby Atmos for home theater</b>.</li>
+   </ul></li>
+  <li><b>REW: Preferences &gt; Soundcard</b>
+   <ul>
+    <li><b>Output device</b>: <b>EXCL: CABLE Input (VB-Audio Virtual Cable)</b>.</li>
+    <li>Not EXCL: AV Receiver.</li>
+    <li><b>Input device</b>: your mic. Never CABLE Output.</li>
+   </ul></li>
+  <li><b>REW: measurement window</b>
+   <ul>
+    <li>Playback: <b>From REW</b>.</li>
+    <li>Timing: <b>Use acoustic timing reference</b> (or no timing reference for quick tests).</li>
+    <li><b>Ref output</b>: <b>C</b>. REW's timing chirp then plays from the center speaker. Keep it the same for the whole round.</li>
+    <li>Tick <b>Prefix with output</b>. REW then names each measurement after its channel.</li>
+   </ul></li>
+  <li><b>On this page</b>
+   <ul>
+    <li>Click the speakers your AV Receiver has, so they show in color.</li>
+   </ul></li>
+ </ol>
+ <p style="margin:10px 0 2px"><b>REW channel → speaker</b></p>
+ <table class="rc">
+  <tr><th>REW channel</th><th>Speaker</th></tr>
+  <tr><td>L, R, C, LFE</td><td>Front left, front right, center, subwoofer</td></tr>
+  <tr><td>SL, SR</td><td>Surrounds</td></tr>
+  <tr><td>BL, BR</td><td>Rear surrounds</td></tr>
+  <tr><td>Lss, Rss</td><td>Front wides *</td></tr>
+  <tr><td>Ltf, Rtf</td><td>Front heights / top front (TFL = FHL)</td></tr>
+  <tr><td>Lts, Rts</td><td>Top middle *</td></tr>
+  <tr><td>Ltr, Rtr</td><td>Rear heights / top rear (TRL = RHL)</td></tr>
+ </table>
+ <p class="mute" style="font-size:13px;margin:2px 0 0 22px">* Windows has no fixed channel for the front wides and top middle, so they are sent as a placed sound. Check once that only that speaker plays (see "The first time").<br>The heights use Windows' two fixed ceiling channels: your AV Receiver plays them on whichever height speakers you assigned (front heights or top front, rear heights or top rear).</p>
+ <p style="margin:10px 0 2px"><b>To measure</b></p>
+ <ul class="steps">
+  <li>In REW's measurement window, set <b>Output</b> to the speaker's REW channel (table above).</li>
+  <li>Press <b>Start</b>. The green ring on this page shows which speaker plays.</li>
+  <li>Repeat for each speaker.</li>
+  <li>Or measure all speakers in one go: Mode <b>Sequential channels</b>, tick the channels under Setup, press Start once.</li>
+ </ul>
+ <p style="margin:10px 0 2px"><b>The first time</b></p>
+ <ul class="steps">
+  <li>Turn the AV Receiver volume low.</li>
+  <li>Open REW's <b>Generator</b> and pick <b>pink noise</b>.</li>
+  <li>Set its output to each channel in turn and check that only that speaker plays.</li>
+  <li>Check the front wides and top middle (*) most carefully.</li>
+ </ul>
+ <p style="margin:10px 0 2px"><b>To properly measure at reference, follow these steps</b></p>
+ <ul class="steps">
+  <li>AV Receiver main volume: <b>-10 dB</b>. Don't forget to turn it back down once you are done.</li>
+  <li>REW sweep level: <b>-20 dBFS</b>.</li>
+  <li>If your AV Receiver shows an absolute scale (0 to about 98, where high numbers are very loud), use this instead of -10 dB:
+   <ul>
+    <li>Onkyo / Integra / Pioneer: <b>72</b></li>
+    <li>Denon / Marantz / Yamaha: <b>70</b></li>
+   </ul></li>
+  <li>High-end processors (Trinnov, StormAudio and similar): don't follow these numbers blindly. Their volume scales and reference points differ, so check your processor's manual.</li>
+ </ul>
+ <p style="margin:10px 0 2px"><b>If the app listens to the wrong cable</b></p>
+ <ul class="steps">
+  <li>REW's sound comes in on: <select id="cap"></select></li>
+ </ul>
+</details>
+</div>
+
+<p class="credit">CSO Atmos Calibration Sweeps by CSOCSO, youtube.com/@CSOCSO. MIT License. Not made by, or connected to, Dolby or REW.</p>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+/* speaker list: id, name, x, y (page room: -1 left..+1 right, -1 back..+1 front), z (0 ear, 1 ceiling), has a fixed channel */
+const SPK = [
+ ['L','Front left',-1,1,0,1],['C','Center',0,1,0,1],['R','Front right',1,1,0,1],
+ ['Lw','Front wide left',-1,.68,0,0],['Rw','Front wide right',1,.68,0,0],
+ ['Ls','Surround left',-1,0,0,1],['Rs','Surround right',1,0,0,1],
+ ['Lrs','Rear surround left',-1,-1,0,1],['Rrs','Rear surround right',1,-1,0,1],
+ ['LFE','Subwoofer (LFE)',0,1,0,1],
+ ['Ltf','Front height / Top front left',-1,.6,1,1],['Rtf','Front height / Top front right',1,.6,1,1],
+ ['Ltm','Top middle left',-1,0,1,0],['Rtm','Top middle right',1,0,1,0],
+ ['Ltr','Rear height / Top rear left',-1,-.6,1,1],['Rtr','Rear height / Top rear right',1,-.6,1,1]];
+const LBL = {Ltf:'TFL', Rtf:'TFR', Ltm:'TML', Rtm:'TMR', Ltr:'TRL', Rtr:'TRR'};   // short labels in the room picture
+const lbl = id => LBL[id] || id;
+const S = Object.fromEntries(SPK.map(s => [s[0], {id:s[0], name:s[1], x:s[2], y:s[3], z:s[4], fixed:!!s[5]}]));
+/* REW's EXCL channels, in the cable's channel order, and the speaker each one goes to (the app does the same) */
+const REWCH = ['L','R','C','LFE','BL','BR','SL','SR','Lss','Rss','Ltf','Rtf','Lts','Rts','Ltr','Rtr'];
+const MAP = ['L','R','C','LFE','Lrs','Rrs','Ls','Rs','Lw','Rw','Ltf','Rtf','Ltm','Rtm','Ltr','Rtr'];
+const chOf = id => MAP.indexOf(id);
+const FLOOR = ['L','C','R','LFE','Ls','Rs','Lrs','Rrs','Lw','Rw'], UP = ['Ltf','Rtf','Ltm','Rtm','Ltr','Rtr'];
+const KEY = 'cso-atmos-calibration-sweeps-2';
+let st = {mine:{}, theme:''};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.mine) st = Object.assign(st, s); } catch (e) {}
+try { if (!localStorage.getItem(KEY)) { const o = JSON.parse(localStorage.getItem('cso-atmos-calibration-sweeps-1')); if (o && o.mine) { st.mine = o.mine; st.theme = o.theme || ''; } } } catch (e) {}   // speakers ticked in the earlier version
+const applyTheme = () => { if (st.theme) document.documentElement.dataset.theme = st.theme; else delete document.documentElement.dataset.theme; };
+applyTheme();
+$('theme').onclick = () => { const dark = st.theme ? st.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; st.theme = dark ? 'light' : 'dark'; save(); applyTheme(); };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const get = u => fetch(u, {cache:'no-store'}).catch(() => {});
+
+/* ---- the list of speakers with meters ---- */
+const SHORT = {L:'Front left',C:'Center',R:'Front right',LFE:'Subwoofer',Ls:'Surround left',Rs:'Surround right',Lrs:'Rear left',Rrs:'Rear right',Lw:'Wide left *',Rw:'Wide right *',Ltf:'Top front left',Rtf:'Top front right',Ltm:'Top middle left *',Rtm:'Top middle right *',Ltr:'Top rear left',Rtr:'Top rear right'};
+const row = id => `<div class="ch" id="row${id}"><span class="n"><b>${lbl(id)}</b> <span class="mute">${SHORT[id]}</span></span><div class="meter"><b id="mc${id}"></b></div><span class="v mute" id="vc${id}">–</span></div>`;
+$('listFloor').innerHTML = FLOOR.map(row).join('');
+$('listUp').innerHTML = UP.map(row).join('');
+const syncList = () => SPK.forEach(([id]) => $('row' + id).classList.toggle('off', !st.mine[id]));
+
+/* ---- room drawing ---- */
+const X = x => 90 + (x + 1) / 2 * 340, Y = y => 60 + (1 - y) / 2 * 340;
+let playing = [];
+function draw() {
+  const svg = $('room'); let h = '';
+  h += `<rect x="${X(-1)}" y="${Y(1)}" width="${X(1) - X(-1)}" height="${Y(-1) - Y(1)}" rx="6" fill="var(--zone)" stroke="var(--line)" stroke-width="2"/>`;
+  h += `<rect x="${X(-.45)}" y="${Y(1) - 16}" width="${X(.45) - X(-.45)}" height="6" fill="var(--line)"/><text x="${X(0)}" y="${Y(1) - 22}" text-anchor="middle" style="fill:var(--mute)">screen</text>`;
+  h += `<circle cx="${X(0)}" cy="${Y(0)}" r="7" fill="var(--ink)" opacity=".6"/><text x="${X(0)}" y="${Y(0) + 22}" text-anchor="middle" style="fill:var(--mute)">you</text>`;
+  SPK.forEach(([id]) => {
+    const d = S[id], mine = !!st.mine[id], up = d.z > .5;
+    let x = X(d.x), y = Y(d.y);
+    if (id === 'LFE') { x = X(.55); y = Y(1) + 26; }
+    if (up) x += d.x < 0 ? 62 : -62;   // heights drawn a little inside the room so they don't hide the floor speakers
+    const col = up ? 'var(--up)' : 'var(--floor)', r = 15;
+    const shape = up ? `<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" rx="3" fill="${mine ? col : 'var(--bg)'}" stroke="${col}" stroke-width="2.5"/>`
+                     : `<circle cx="${x}" cy="${y}" r="${r}" fill="${mine ? col : 'var(--bg)'}" stroke="${col}" stroke-width="2.5"/>`;
+    h += `<g class="spk" data-id="${id}"><g opacity="${mine ? 1 : .25}">${shape}<text x="${x}" y="${y + 4}" text-anchor="middle" style="font-size:11px;${mine ? 'fill:#fff' : ''}">${lbl(id)}</text>` +
+         (REWCH[chOf(id)] !== lbl(id) ? `<text x="${x}" y="${y + r + 13}" text-anchor="middle" style="font-size:10px;font-weight:500;fill:var(--mute)">${REWCH[chOf(id)]}</text>` : '') + '</g>';
+    if (playing.includes(id)) h += `<circle cx="${x}" cy="${y}" r="${r + 9}" fill="none" stroke="var(--ok)" stroke-width="4"/>`;
+    h += `</g>`;
+  });
+  svg.innerHTML = h;
+  svg.querySelectorAll('.spk').forEach(g => g.onclick = () => { const id = g.dataset.id; st.mine[id] = !st.mine[id]; save(); draw(); });
+  syncList();
+}
+
+/* ---- status from the app ---- */
+const fill = db => Math.max(0, Math.min(1, (db + 60) / 60)) * 100;
+const meter = (bar, txt, db, ok) => { $(bar).style.width = (ok ? fill(db) : 0) + '%'; $(bar).style.background = db > -3 ? 'var(--bad)' : 'var(--ok)'; $(txt).textContent = ok && db > -119 ? db.toFixed(0) + ' dBFS' : '–'; };
+let lastCap = '', glitchSpk = '';
+const CK = (id, kind, html) => { const e = $(id); e.style.display = ''; e.innerHTML = `<i style="color:${kind === 'ok' ? 'var(--ok)' : kind === 'bad' ? 'var(--bad)' : kind === 'warn' ? 'var(--up)' : 'var(--mute)'}">${kind === 'ok' ? '✓' : kind === 'bad' ? '✗' : kind === 'warn' ? '!' : '•'}</i><span>${html}</span>`; };
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const secs = ms => ms < 1500 ? 'just now' : Math.round(ms / 1000) + ' s ago';
+const chName = c => `<b>${REWCH[c]}</b> → ${lbl(MAP[c])} · ${S[MAP[c]].name}`;
+function poll() {
+  fetch('/state', {cache:'no-store'}).then(r => r.json()).then(j => {
+    $('notrun').style.display = 'none'; $('check').style.display = '';
+    if (!j.seq) { get('/seq?on=1'); MAP.forEach((k, c) => get(`/map?c=${c}&s=${k}`)); }   // older app builds: route by channel too
+    const rx = esc(j.rxname || 'your AV Receiver'), okc = j.capstate === 1;
+    /* 1. AV Receiver */
+    if (j.state === 1) CK('ckRx', 'ok', `<b>AV Receiver:</b> Dolby Atmos is on for "${rx}".`);
+    else if (j.state === 2) CK('ckRx', 'bad', `<b>AV Receiver:</b> Dolby Atmos is off for "${rx}". Open Windows Sound settings, click it, and set <b>Spatial sound</b> to <b>Dolby Atmos for home theater</b> (needs the Dolby Access app). This app tries again by itself.`);
+    else if (j.state === 4) CK('ckRx', 'bad', `<b>AV Receiver:</b> Windows plays sound to the virtual cable, not to the AV Receiver. Open the Windows Sound window (How to set up, step 2), Playback tab: click your AV Receiver and press <b>Set Default</b>. This app tries again by itself.`);
+    else if (j.state === 3) CK('ckRx', 'bad', `<b>AV Receiver:</b> the AV Receiver's sound was reset (input change, screen or TV asleep, AV Receiver off, or settings changed). Reconnecting by itself… If this stays, check that the AV Receiver is on and on the PC's input.`);
+    else CK('ckRx', 'info', `<b>AV Receiver:</b> starting…`);
+    /* 2. cable */
+    if (okc && j.capch < 16) CK('ckCab', 'bad', `<b>Cable:</b> CABLE Output is set to ${j.capch || 2} channels, so REW's channels other than L and R can't arrive. Quit this app, open the Windows Sound window, Recording tab: CABLE Output → Properties → Advanced → <b>16 channel, 24 bit, 48000 Hz</b>. Then start this app again.`);
+    else if (okc) CK('ckCab', 'ok', `<b>Cable:</b> listening to "${esc(j.capname)}" on 16 channels. Delay through this app: about ${j.fill} ms. Clock matching: ${j.clockspan >= 20 ? 'the cable runs ' + (j.clock >= 0 ? '+' : '') + j.clock.toFixed(0) + ' ppm against the AV Receiver, matched smoothly' : 'measuring (' + (j.clockspan || 0) + ' s)… wait about 30 s after starting before you measure'}.`);
+    else if (j.capstate === 2) CK('ckCab', 'bad', `<b>Cable:</b> another program took the cable. Usually that is <b>REW using the cable as its microphone</b>. In REW: Preferences → Soundcard → <b>Input device</b>: choose your mic (UMIK-1), <b>not</b> CABLE Output. With no mic connected, choose any other input. Also untick "Allow applications to take exclusive control" for CABLE Output (Windows Sound window, Recording tab, CABLE Output, Properties, Advanced). This app tries again by itself.`);
+    else if (j.capstate === 0) CK('ckCab', 'bad', `<b>Cable:</b> ${esc(j.capmsg || 'The virtual cable was not found. Install VB-Audio Virtual Cable (vb-audio.com), then start this app again.')}`);
+    else CK('ckCab', 'bad', `<b>Cable:</b> ${esc(j.capmsg || 'Listening to the cable stopped. Trying again…')}`);
+    /* 3. REW: which channel carries the sweep (a second or more) and which the timing chirp (shorter) */
+    const ag = j.agos || [], rn = j.runs || [], sh = j.shorts || [], pk = j.peaks || [];
+    const cs = [...Array(16).keys()];
+    const best = (list, key) => list.length ? list.reduce((a, b) => key(b) < key(a) ? b : a) : -1;
+    const sw = best(cs.filter(c => ag[c] >= 0 && ag[c] < 30000 && rn[c] >= 1000), c => ag[c]);
+    const rf = best(cs.filter(c => c !== sw && sh[c] >= 0 && sh[c] < 30000), c => sh[c]);
+    const nowOn = cs.filter(c => ag[c] === 0);
+    meter('mSw', 'vSw', sw >= 0 ? pk[sw] : -120, okc && sw >= 0 && ag[sw] === 0);
+    meter('mRf', 'vRf', rf >= 0 ? pk[rf] : -120, okc && rf >= 0 && ag[rf] === 0);
+    $('tSw').innerHTML = sw >= 0 ? chName(sw) + (ag[sw] === 0 ? '' : ` <span class="mute">(${secs(ag[sw])})</span>`) : 'waiting for REW';
+    $('tRf').innerHTML = rf >= 0 ? chName(rf) + (ag[rf] === 0 ? '' : ` <span class="mute">(${secs(sh[rf])})</span>`) : (sw >= 0 ? 'no timing chirp (fine without a timing reference)' : '–');
+    if (j.capstate !== 1) CK('ckRew', 'info', `<b>REW:</b> waiting for the cable (above).`);
+    else if (sw >= 0) CK('ckRew', 'ok', `<b>REW:</b> sweep ${ag[sw] === 0 ? 'playing now' : 'arrived ' + secs(ag[sw])} on ${chName(sw)}.${rf >= 0 ? ' Timing chirp on ' + chName(rf) + '.' : ''}`);
+    else if (nowOn.length) CK('ckRew', 'ok', `<b>REW:</b> sound arriving on ${nowOn.map(c => '<b>' + REWCH[c] + '</b>').join(', ')}.`);
+    else CK('ckRew', 'info', `<b>REW:</b> waiting. Press <b>Start</b> in REW's measurement window. (REW's output device must be <b>EXCL: CABLE Input (VB-Audio Virtual Cable)</b>.)`);
+    if (j.glitch >= 0 && j.glitch < 2000 && !glitchSpk) glitchSpk = nowOn.map(c => lbl(MAP[c])).join(', ') || (sw >= 0 ? lbl(MAP[sw]) : 'the speaker being measured');
+    if (!(j.glitch >= 0 && j.glitch < 120000)) glitchSpk = '';
+    if (glitchSpk) CK('ckRew', 'bad', `<b>REW:</b> the sound was interrupted while measuring <b>${glitchSpk}</b> (${secs(j.glitch)}). Measure that speaker again.`);
+    /* other Atmos apps */
+    const others = [j.others & 1 ? 'Atmos Room Panner' : '', j.others & 2 ? 'Atmos Object Player' : ''].filter(Boolean);
+    if (others.length) CK('ckOther', 'warn', `<b>Also running:</b> ${others.join(' and ')}. ${others.length > 1 ? 'They also use' : 'It also uses'} the AV Receiver's Atmos sound. Close ${others.length > 1 ? 'them' : 'it'} while measuring, so the apps don't get in each other's way.`);
+    else $('ckOther').style.display = 'none';
+    /* per-speaker meters and green rings */
+    MAP.forEach((id, c) => meter('mc' + id, 'vc' + id, pk[c] ?? -120, okc && ag[c] >= 0 && ag[c] < 1500));
+    const ids = okc ? nowOn.map(c => MAP[c]) : [];
+    if (ids.join() !== playing.join()) { playing = ids; draw(); }
+    $('logDot').hidden = !(j.issues > j.seen);
+    if (j.capname && j.capname !== lastCap) { lastCap = j.capname; loadDevices(); }
+  }).catch(() => {
+    $('check').style.display = 'none'; $('notrun').style.display = 'block';
+    if (location.protocol === 'file:') {
+      $('notrun').innerHTML = '<b>You opened index.html directly, so this page can\'t do anything.</b> Close this tab and double-click <b>CSOAtmosCalibrationSweeps.exe</b> instead. It opens the right page (http://localhost:8767) by itself.';
+    }
+  });
+}
+function loadDevices() {
+  fetch('/devices', {cache:'no-store'}).then(r => r.json()).then(j => {
+    const cur = j.chosen || lastCap;
+    $('cap').innerHTML = '<option value="">Automatic: the first "CABLE Output"</option>' + j.list.map(n => `<option${n === cur && j.chosen ? ' selected' : ''}>${n.replace(/</g, '&lt;')}</option>`).join('');
+    if (!j.chosen) $('cap').value = '';
+  }).catch(() => {});
+}
+$('cap').onchange = () => get('/capdev?name=' + encodeURIComponent($('cap').value));
+
+/* ---- log, quit, page closed ---- */
+$('logBtn').onclick = () => {
+  const w = $('logwrap');
+  if (w.style.display === 'block') { w.style.display = 'none'; return; }
+  fetch('/log', {cache:'no-store'}).then(r => r.json()).then(j => { $('logbox').textContent = 'Log file: ' + j.path + '\n\n' + j.text; w.style.display = 'block'; $('logbox').scrollTop = $('logbox').scrollHeight; $('logMsg').textContent = ''; }).catch(() => {});
+};
+$('logCopy').onclick = () => {
+  const t = $('logbox').textContent, done = () => { $('logMsg').textContent = 'Copied. Paste it where you need it.'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(() => fallback());
+  else fallback();
+  function fallback() { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { $('logMsg').textContent = 'Could not copy: select the text and press Ctrl+C.'; } a.remove(); }
+};
+$('logOpen').onclick = () => get('/openlog');
+$('quit').onclick = () => { get('/quit'); document.body.innerHTML = '<main><h1>CSO Atmos Calibration Sweeps has quit.</h1><p>You can close this tab. To use it again, double-click CSOAtmosCalibrationSweeps.exe. Set REW\'s output back to your AV Receiver if you want REW to play directly again.</p></main>'; };
+addEventListener('pagehide', () => { try { fetch('/bye', {keepalive:true, cache:'no-store'}); } catch (e) {} });
+
+/* ---- start ---- */
+draw();
+get('/test?id=off'); get('/seq?on=1'); MAP.forEach((k, c) => get(`/map?c=${c}&s=${k}`));
+loadDevices(); poll(); setInterval(poll, 300);
+}
+</script>
+</body>
+</html>
