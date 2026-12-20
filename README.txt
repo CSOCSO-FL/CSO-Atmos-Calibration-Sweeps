@@ -35,8 +35,11 @@ What is in this folder
        - C/C++ > Language > C++ Language Standard: ISO C++17 (or newer)
        - C/C++ > Code Generation > Runtime Library: Multi-threaded (/MT)
      (No other settings: the code itself tells Visual Studio to build it without a console window.)
-  5. Build > Build Solution. The program is in x64\Release\CSOAtmosCalibrationSweeps.exe.
-  6. Copy CSOAtmosCalibrationSweeps.exe into this folder, next to index.html.
+  5. App icon (optional, but nicer): copy app\CSOAtmosCalibrationSweeps.rc and app\CSOAtmosCalibrationSweeps.ico
+     into the project folder, next to CSOAtmosCalibrationSweeps.cpp. In Solution Explorer, right-click
+     Resource Files > Add > Existing Item, and pick CSOAtmosCalibrationSweeps.rc.
+  6. Build > Build Solution. The program is in x64\Release\CSOAtmosCalibrationSweeps.exe.
+  7. Copy CSOAtmosCalibrationSweeps.exe into this folder, next to index.html.
 
 
 2. Set up Windows and REW (once)

@@ -1,0 +1,2 @@
+// Puts the app icon into CSOAtmosCalibrationSweeps.exe (File Explorer, taskbar, Task Manager).
+1 ICON "CSOAtmosCalibrationSweeps.ico"
