@@ -7,6 +7,7 @@ The zip has the ready-made **CSOAtmosCalibrationSweeps.exe**, the page (index.ht
 ---
 
 Play REW measurement sweeps to **any single speaker** of a Dolby Atmos system: the front wides and every height position included, which REW and the OCA sweep files can't reach.
+You can also use the Generator with this and level match speakers!
 
 ## How it works
 
